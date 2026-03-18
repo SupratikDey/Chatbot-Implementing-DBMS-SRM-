@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Intelligent Student Doubt Chatbot</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+    <main class="page">
+        <section class="hero">
+            <h1>Intelligent Student Doubt Chatbot</h1>
+            <p>Ask questions in text or image form. Subjects supported: Mathematics, Science, History.</p>
+        </section>
+
+        <section class="panel">
+            <form method="post" enctype="multipart/form-data" class="query-form">
+                <label for="subject">Subject</label>
+                <select id="subject" name="subject">
+                    <option value="">Auto Detect</option>
+                    <option value="Mathematics">Mathematics</option>
+                    <option value="Science">Science</option>
+                    <option value="History">History</option>
+                </select>
+
+                <label for="question_text">Question Text</label>
+                <textarea id="question_text" name="question_text" rows="4" placeholder="Type your doubt here..."></textarea>
+
+                <label for="question_image">Question Image (handwritten supported via OCR)</label>
+                <input id="question_image" type="file" name="question_image" accept="image/*" />
+
+                <button type="submit">Submit Doubt</button>
+            </form>
+        </section>
+
+        {% if error %}
+        <section class="panel error">
+            <h2>Error</h2>
+            <p>{{ error }}</p>
+        </section>
+        {% endif %}
+
+        {% if result %}
+        <section class="panel result">
+            <h2>Result</h2>
+            <p><strong>Question:</strong> {{ result.question }}</p>
+            <p><strong>Subject:</strong> {{ result.subject }}</p>
+            <p><strong>Topic:</strong> {{ result.topic }}</p>
+            <p><strong>Input Type:</strong> {{ result.source_type }}</p>
+            {% if result.ocr_text %}
+            <p><strong>OCR Text:</strong> {{ result.ocr_text }}</p>
+            {% endif %}
+
+            <div class="answer-block">
+                <h3>Direct Answer</h3>
+                <p>{{ result.direct_answer }}</p>
+            </div>
+
+            <div class="answer-block">
+                <h3>Step-by-Step Solution</h3>
+                <pre>{{ result.steps }}</pre>
+            </div>
+
+            <div class="answer-block">
+                <h3>Related Concept Recommendations</h3>
+                <p>{{ result.related }}</p>
+            </div>
+
+            <div class="answer-block">
+                <h3>Similar Past Questions (SQL Retrieval)</h3>
+                {% if result.similar_questions %}
+                <ul>
+                    {% for item in result.similar_questions %}
+                    <li>
+                        <strong>{{ item.question_text }}</strong>
+                        <span>(similarity: {{ "%.2f"|format(item.similarity) }})</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p>No similar questions found yet.</p>
+                {% endif %}
+            </div>
+        </section>
+        {% endif %}
+    </main>
+</body>
+</html>

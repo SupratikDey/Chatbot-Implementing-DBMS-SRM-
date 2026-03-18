@@ -1,0 +1,30 @@
+services:
+  db:
+    image: postgres:16
+    container_name: student-doubt-db
+    environment:
+      POSTGRES_DB: student_doubt_bot
+      POSTGRES_USER: studentbot
+      POSTGRES_PASSWORD: studentbot
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./.pgdata:/var/lib/postgresql/data
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+
+  web:
+    build: .
+    container_name: student-doubt-web
+    depends_on:
+      - db
+    environment:
+      DATABASE_URL: postgresql://studentbot:studentbot@db:5432/student_doubt_bot
+      SECRET_KEY: change-me
+      UPLOAD_FOLDER: uploads
+      OCR_ENGINE: easyocr
+      FLASK_APP: backend/app.py
+    ports:
+      - "5000:5000"
+    volumes:
+      - .:/app
